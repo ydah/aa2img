@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | aa2img</title>
+  <meta name="description" content="Convert ASCII/Unicode diagrams into clean SVG and PNG images.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">aa2img</a>
+    <a href="https://github.com/ydah/aa2img">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a class="sub" href="#usage-1">Quick Start (CLI)</a>
+<a class="sub" href="#usage-2">Commands</a>
+<a class="sub" href="#usage-3">convert Options</a>
+<a class="sub" href="#usage-4">Ruby API</a>
+<a href="#diagram-syntax">Diagram Syntax</a>
+<a class="sub" href="#diagram-syntax-1">Basic Boxes</a>
+<a class="sub" href="#diagram-syntax-2">Sectioned Boxes</a>
+<a class="sub" href="#diagram-syntax-3">Annotations</a>
+<a href="#themes">Themes</a>
+<a href="#notes">Notes</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/aa2img#readme">aa2img README on main</a>. Check the <a href="https://rubygems.org/gems/aa2img">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<h3 id="usage-1">Quick Start (CLI)</h3>
+<ol>
+<li>Create a text diagram file:</li>
+</ol>
+<pre><code class="language-txt">┌────────────────────────────┐
+│        API Gateway         │
+├────────────────────────────┤
+│        Application         │
+│  ┌──────────────────────┐  │
+│  │       Database       │  │
+│  └──────────────────────┘  │
+└────────────────────────────┘
+</code></pre>
+<ol start="2">
+<li>Convert to SVG:</li>
+</ol>
+<pre><code class="language-bash">aa2img convert diagram.txt output.svg
+</code></pre>
+<ol start="3">
+<li>Convert to PNG:</li>
+</ol>
+<pre><code class="language-bash">aa2img convert diagram.txt output.png --scale 3
+</code></pre>
+<h3 id="usage-2">Commands</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aa2img convert INPUT_FILE OUTPUT_FILE</code></td>
+<td>Convert text diagram to image (format inferred from extension)</td>
+</tr>
+<tr>
+<td><code>aa2img themes</code></td>
+<td>List available themes</td>
+</tr>
+<tr>
+<td><code>aa2img preview INPUT_FILE</code></td>
+<td>Show parsed AST tree for debugging</td>
+</tr>
+<tr>
+<td><code>aa2img version</code></td>
+<td>Show version</td>
+</tr>
+</tbody>
+</table>
+<h3 id="usage-3"><code>convert</code> Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--theme NAME_OR_PATH</code></td>
+<td>Built-in theme name (<code>default</code>, <code>blueprint</code>, <code>monochrome</code>, <code>modern</code>) or YAML file path</td>
+</tr>
+<tr>
+<td><code>--scale N</code></td>
+<td>Scale factor for PNG output (default: <code>2</code>)</td>
+</tr>
+<tr>
+<td><code>--valign POS</code></td>
+<td>Vertical label alignment (<code>top</code>, <code>center</code>, <code>bottom</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Notes:</p>
+<ul>
+<li>Use <code>-</code> as <code>INPUT_FILE</code> to read from stdin.</li>
+<li>Output format is inferred from <code>OUTPUT_FILE</code> extension (<code>.svg</code> or <code>.png</code>).</li>
+</ul>
+<pre><code class="language-bash"># Read from stdin
+cat diagram.txt | aa2img convert - output.svg
+
+# Use blueprint theme
+aa2img convert diagram.txt blueprint.svg --theme blueprint
+
+# Use custom theme file
+aa2img convert diagram.txt custom.svg --theme ./themes/my-theme.yml
+
+# Center label alignment
+aa2img convert diagram.txt centered.svg --valign center
+</code></pre>
+<h3 id="usage-4">Ruby API</h3>
+<pre><code class="language-ruby">require &quot;aa2img&quot;
+
+aa = &lt;&lt;~AA
+  ┌──────┐
+  │ Test │
+  └──────┘
+AA
+
+# Get SVG string
+svg = AA2img.convert(aa, format: :svg, theme: &quot;default&quot;, valign: :center)
+
+# Write to file (format inferred from extension)
+AA2img.convert_to_file(aa, &quot;diagram.png&quot;, theme: &quot;monochrome&quot;, scale: 2, valign: :top)
+</code></pre>
+<h2 id="diagram-syntax">Diagram Syntax</h2>
+<h3 id="diagram-syntax-1">Basic Boxes</h3>
+<p>Unicode:</p>
+<pre><code class="language-txt">┌──────┐
+│ API  │
+└──────┘
+</code></pre>
+<p>ASCII:</p>
+<pre><code class="language-txt">+------+
+| API  |
++------+
+</code></pre>
+<h3 id="diagram-syntax-2">Sectioned Boxes</h3>
+<pre><code class="language-txt">┌────────────────┐
+│ Presentation   │
+├────────────────┤
+│ Application    │
+├────────────────┤
+│ Infrastructure │
+└────────────────┘
+</code></pre>
+<h3 id="diagram-syntax-3">Annotations</h3>
+<pre><code class="language-txt">┌──────────┐  ← user input
+│  REPL    │
+└──────────┘
+</code></pre>
+<h2 id="themes">Themes</h2>
+<p>Built-in themes:</p>
+<ul>
+<li><code>default</code>: balanced light theme</li>
+<li><code>blueprint</code>: deep-blue blueprint-like style</li>
+<li><code>monochrome</code>: print-friendly grayscale style</li>
+<li><code>modern</code>: clean, rounded, modern UI style</li>
+</ul>
+<pre><code class="language-bash">aa2img themes
+</code></pre>
+<p>CLI also accepts a YAML path for custom themes:</p>
+<pre><code class="language-bash">aa2img convert diagram.txt output.svg --theme ./themes/my-theme.yml
+</code></pre>
+<p>You can also pass a custom theme hash from Ruby:</p>
+<pre><code class="language-ruby">custom_theme = {
+  &quot;background_color&quot; =&gt; &quot;#ffffff&quot;,
+  &quot;box_fill&quot; =&gt; &quot;#f8fafc&quot;,
+  &quot;box_stroke&quot; =&gt; &quot;#334155&quot;,
+  &quot;text_color&quot; =&gt; &quot;#0f172a&quot;,
+  &quot;font_family&quot; =&gt; &quot;'Noto Sans JP', sans-serif&quot;
+}
+
+svg = AA2img.convert(aa, format: :svg, theme: custom_theme)
+</code></pre>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Current parser behavior is optimized for box/layer diagrams.</li>
+<li>Annotation detection currently supports right-side <code>←</code> markers.</li>
+<li><code>preview --format</code> is reserved for future expansion; current output is tree-style.</li>
+</ul>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/aa2img">RubyGems</a>
+  <a href="https://github.com/ydah/aa2img#readme">README</a>
+  <a href="https://github.com/ydah/aa2img/issues">Issues</a>
+</footer>
+</body>
+</html>
